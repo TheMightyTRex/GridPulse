@@ -2,8 +2,10 @@
 /**
  * GET api/us_iso.php
  *
- * Live supply and demand from US grid operators (see includes/usiso.php).
- * For now: CAISO (California). Per operator:
+ * Live supply and demand from US grid operators (see includes/usiso.php):
+ * CAISO from its own 5-minute feed, and PJM, ERCOT, MISO, SPP, NYISO and
+ * ISO-NE from the EIA's hourly data (source "EIA", a few hours behind;
+ * fuels use EIA codes such as ng, col, nuc, wat, sun, wnd). Per operator:
  *   latest  { ts, demand, supply: { fuel: MW } }   newest 5-minute reading
  *   series  the last 24 hours, every 5 minutes: { times[], demand[], items: { fuel: [MW] } }
  * MW. Negative values are kept as published (batteries charging, solar at night).
@@ -13,12 +15,26 @@ require __DIR__ . '/_bootstrap.php';
 $pdo = ukgrid_db();
 ukgrid_usiso_ensure_tables($pdo);
 $out = ['ok' => true, 'operators' => []];
-foreach (['CAISO' => 'California ISO'] as $op => $name) {
-    $last = $pdo->prepare("SELECT MAX(ts) FROM iso_live WHERE op = ? AND item <> 'demand'");
-    $last->execute([$op]);
-    $lastTs = $last->fetchColumn();
+$ops = ['CAISO' => ['California ISO', 'CAISO', 'America/Los_Angeles']];
+foreach (ukgrid_eia_regions() as $r) {
+    $ops[$r[0]] = [$r[1], 'EIA', $r[2]];
+}
+foreach ($ops as $op => [$name, $source, $tz]) {
+    // The newest time with at least half the usual number of fuels, so an
+    // hour the EIA has only partly published is not shown as the latest.
+    $cnt = $pdo->prepare("SELECT ts, COUNT(*) FROM iso_live WHERE op = ? AND item <> 'demand' AND ts > UTC_TIMESTAMP() - INTERVAL 3 DAY GROUP BY ts ORDER BY ts DESC");
+    $cnt->execute([$op]);
+    $rowsN = $cnt->fetchAll(PDO::FETCH_NUM);
+    $maxN = $rowsN ? max(array_map(function ($r) { return (int) $r[1]; }, $rowsN)) : 0;
+    $lastTs = null;
+    foreach ($rowsN as [$ts, $c]) {
+        if ((int) $c * 2 >= $maxN) {
+            $lastTs = $ts;
+            break;
+        }
+    }
     if (!$lastTs) {
-        $out['operators'][] = ['op' => $op, 'name' => $name, 'latest' => null, 'series' => null];
+        $out['operators'][] = ['op' => $op, 'name' => $name, 'source' => $source, 'tz' => $tz, 'latest' => null, 'series' => null];
         continue;
     }
     $st = $pdo->prepare('SELECT ts, item, mw FROM iso_live WHERE op = ? AND ts > ? - INTERVAL 24 HOUR ORDER BY ts');
@@ -48,7 +64,7 @@ foreach (['CAISO' => 'California ISO'] as $op => $name) {
     $lv = $by[$lastTs] ?? [];
     $demand = $lv['demand'] ?? null;
     unset($lv['demand']);
-    $out['operators'][] = ['op' => $op, 'name' => $name, 'latest' => ['ts' => ukgrid_iso($lastTs), 'demand' => $demand, 'supply' => (object) $lv], 'series' => $series];
+    $out['operators'][] = ['op' => $op, 'name' => $name, 'source' => $source, 'tz' => $tz, 'latest' => ['ts' => ukgrid_iso($lastTs), 'demand' => $demand, 'supply' => (object) $lv], 'series' => $series];
 }
 header('Cache-Control: public, max-age=120');
 echo json_encode($out);

@@ -194,6 +194,8 @@ function ukgrid_refresh_schedule(array $config): array
     // Added 30 November 2026: California ISO live supply and demand (includes/usiso.php).
     if (!isset($intervals['CAISO'])) $intervals['CAISO'] = 10;
     if (!isset($timeouts['CAISO'])) $timeouts['CAISO'] = 10;
+    if (!isset($intervals['EIAREG'])) $intervals['EIAREG'] = 60;
+    if (!isset($timeouts['EIAREG'])) $timeouts['EIAREG'] = 15;
 
     return [$intervals, $timeouts];
 }
@@ -315,6 +317,9 @@ function ukgrid_refresh_run_source(PDO $pdo, array $config, string $source, int 
             break;
         case 'CAISO':
             ukgrid_ingest_caiso($pdo, $config, $timeoutSeconds);
+            break;
+        case 'EIAREG':
+            ukgrid_ingest_eia_regions($pdo, $config, $timeoutSeconds);
             break;
         case 'NOTABLE_MOMENTS':
             // Pure re-aggregation of data already in this database (see

@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Dates are when the change was made, not necessarily when it was deployed. Where useful, entries reference the deployment zip version they came from (e.g. v57, v59).
 
+## GridPulse27 - 30 November 2026
+
+**USA: the biggest US grids**
+- New "The biggest US grids" section on the USA page: PJM, ERCOT, MISO, SPP, NYISO and ISO New England, each with its mix of power, renewable share, biggest source and demand, hourly. From the EIA's Hourly Electric Grid Monitor (EIA-930), a few hours behind, using the existing eia_api_key. An hour the EIA has only partly published is not shown as the latest.
+- ERCOT's own API blocks visitors from outside the US, and PJM's Data Miner needs membership for anything but internal business use, so both come from the EIA instead. The page says so.
+- Cache-busting version bumped to 20261130b.
+- New job EIAREG every hour (2 requests), stored in iso_live alongside California. api/us_iso.php now lists all seven operators, with a "source" field (CAISO or EIA).
+
 ## GridPulse26 - 30 November 2026
 
 **USA: closer to live**

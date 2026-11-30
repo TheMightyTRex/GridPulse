@@ -10,9 +10,78 @@
  *   the information to be used provided the California ISO is credited.
  *   https://www.caiso.com/todays-outlook
  *
- * ERCOT and PJM publish similar feeds but need a free API key each; they
- * can be added here the same way once keys are in config.php.
+ * Job EIAREG (added 30 November 2026), every 60 minutes, 2 requests:
+ *   the EIA's Hourly Electric Grid Monitor (EIA-930) for the biggest grid
+ *   operators other than California: demand and generation by fuel, hourly,
+ *   a few hours behind. Uses the same free eia_api_key as the USA page.
+ *   ERCOT's own feed blocks visitors from outside the US, and PJM's only
+ *   allows internal business use without membership, so both come from
+ *   the EIA instead.
  */
+
+/** EIA-930 respondent code => [our code, name, local time zone]. */
+function ukgrid_eia_regions(): array
+{
+    return [
+        'PJM' => ['PJM', 'PJM (mid-Atlantic and Midwest)', 'America/New_York'],
+        'ERCO' => ['ERCOT', 'ERCOT (most of Texas)', 'America/Chicago'],
+        'MISO' => ['MISO', 'MISO (central US)', 'America/Chicago'],
+        'SWPP' => ['SPP', 'SPP (southern Great Plains)', 'America/Chicago'],
+        'NYIS' => ['NYISO', 'NYISO (New York)', 'America/New_York'],
+        'ISNE' => ['ISONE', 'ISO New England', 'America/New_York'],
+    ];
+}
+
+function ukgrid_ingest_eia_regions(PDO $pdo, array $config, int $timeoutSeconds = 15): array
+{
+    ukgrid_usiso_ensure_tables($pdo);
+    $key = trim((string) ($config['sources']['eia_api_key'] ?? ''));
+    if ($key === '' || $key === 'CHANGE-ME') {
+        ukgrid_log_ingest('EIAREG', 'OK', 0, 'eia_api_key not set - skipping');
+        return ['ok' => true, 'rows' => 0];
+    }
+    $base = rtrim($config['sources']['eia_base'] ?? 'https://api.eia.gov/v2', '/');
+    $regions = ukgrid_eia_regions();
+    $resp = implode('', array_map(function ($r) { return '&facets[respondent][]=' . urlencode($r); }, array_keys($regions)));
+    $range = '&start=' . gmdate('Y-m-d\TH', time() - 2 * 86400) . '&end=' . gmdate('Y-m-d\TH', time() + 3600);
+    $common = '?api_key=' . urlencode($key) . '&frequency=hourly&data[0]=value' . $resp . $range . '&sort[0][column]=period&sort[0][direction]=desc&length=5000';
+    $st = $pdo->prepare('INSERT INTO iso_live (op, ts, item, mw) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE mw = VALUES(mw)');
+    $n = 0;
+    $errors = [];
+    $latest = [];
+    $dem = ukgrid_http_get_json($base . '/electricity/rto/region-data/data/' . $common . '&facets[type][]=D', $timeoutSeconds);
+    if (!is_array($dem['response']['data'] ?? null)) {
+        $errors[] = 'demand request failed';
+    } else {
+        foreach ($dem['response']['data'] as $row) {
+            $r = $regions[$row['respondent'] ?? ''] ?? null;
+            $ts = ukgrid_eia_period_to_mysql((string) ($row['period'] ?? ''));
+            if ($r && $ts && is_numeric($row['value'] ?? null)) {
+                $st->execute([$r[0], $ts, 'demand', (int) round((float) $row['value'])]);
+                $n++;
+            }
+        }
+    }
+    $fuel = ukgrid_http_get_json($base . '/electricity/rto/fuel-type-data/data/' . $common, $timeoutSeconds);
+    if (!is_array($fuel['response']['data'] ?? null)) {
+        $errors[] = 'generation request failed';
+    } else {
+        foreach ($fuel['response']['data'] as $row) {
+            $r = $regions[$row['respondent'] ?? ''] ?? null;
+            $ts = ukgrid_eia_period_to_mysql((string) ($row['period'] ?? ''));
+            $f = strtolower(substr((string) ($row['fueltype'] ?? ''), 0, 20));
+            if ($r && $ts && $f !== '' && is_numeric($row['value'] ?? null)) {
+                $st->execute([$r[0], $ts, $f, (int) round((float) $row['value'])]);
+                $n++;
+                $latest[$r[0]] = max($latest[$r[0]] ?? '', $ts);
+            }
+        }
+    }
+    ksort($latest);
+    $msg = implode(', ', array_map(function ($k, $v) { return $k . ' ' . substr($v, 5, 11); }, array_keys($latest), $latest));
+    ukgrid_log_ingest('EIAREG', $n ? 'OK' : 'ERROR', $n, trim($msg . ($errors ? '; ' . implode('; ', $errors) . ' (see refresh.log)' : '')));
+    return ['ok' => $n > 0, 'rows' => $n];
+}
 
 function ukgrid_usiso_ensure_tables(PDO $pdo): void
 {

@@ -6,7 +6,6 @@
 (function () {
   "use strict";
   const host = document.querySelector("[data-usiso]");
-  if (!host) return;
   const GP = window.GridPreview || {};
   const SRC = document.currentScript ? document.currentScript.src : "";
   const API = (function () { const b = SRC.replace(/assets\/usiso\.js(?:\?.*)?$/, "api/"); return b && b !== SRC ? b : "api/"; })();
@@ -28,6 +27,7 @@
   const groupOf = (vals) => GROUPS.map((g) => [g, g[3].reduce((s, k) => s + Math.max(0, vals[k] || 0), 0)]);
 
   async function init() {
+    if (!host) return;
     let d = null;
     try { const r = await fetch(API + "us_iso.php"); d = r.ok ? await r.json() : null; } catch (e) { d = null; }
     const c = d && d.ok ? d.operators.find((o) => o.op === "CAISO") : null;
@@ -55,6 +55,41 @@
         { unit: " GW", legendTarget: "usiso-legend", exportTitle: "California generation, last 24 hours - Grid Pulse" });
     }
   }
+  /* ---------- The biggest US grids, from the EIA (hourly, a few hours behind) ---------- */
+  const EIA = [
+    ["solar", "Solar", "#e0a800", ["sun", "snb"], true], ["wind", "Wind", "#2fa876", ["wnd"], true],
+    ["hydro", "Hydro", "#2a8fbd", ["wat"], true], ["geo", "Geothermal", "#3f8fa0", ["geo"], true],
+    ["nuclear", "Nuclear", "#6a5acd", ["nuc"], false], ["gas", "Gas", "#8a5a3c", ["ng"], false],
+    ["coal", "Coal", "#4a4a4a", ["col"], false], ["oil", "Oil", "#5c4b3c", ["oil"], false],
+    ["storage", "Storage", "#0e8f7a", ["bat", "ps", "oes", "ues"], false], ["other", "Other", "#7a7a7a", ["oth", "unk"], false],
+  ];
+  function tzName(tz) { return { "America/New_York": "Eastern", "America/Chicago": "Central", "America/Los_Angeles": "Pacific" }[tz] || ""; }
+  async function initRegions(box) {
+    let d = null;
+    try { const r = await fetch(API + "us_iso.php"); d = r.ok ? await r.json() : null; } catch (e) { d = null; }
+    const ops = d && d.ok ? d.operators.filter((o) => o.source === "EIA" && o.latest) : [];
+    if (!ops.length) { box.innerHTML = '<p class="area-empty">These figures are not available right now. They update every hour.</p>'; return; }
+    box.innerHTML = '<ul class="usr-list">' + ops.map((o) => {
+      const v = o.latest.supply;
+      const gs = EIA.map((g) => [g, g[3].reduce((s, k) => s + Math.max(0, v[k] || 0), 0)]).filter(([, mw]) => mw >= 50);
+      const tot = gs.reduce((s, [, mw]) => s + mw, 0);
+      const ren = gs.filter(([g]) => g[4]).reduce((s, [, mw]) => s + mw, 0);
+      const top = gs.slice().sort((a, b) => b[1] - a[1])[0];
+      const bar = '<span class="gas-split usr-bar" role="img" aria-label="' + esc(o.name + ": " + gs.map(([g, mw]) => g[1] + " " + Math.round((mw / tot) * 100) + "%").join(", ")) + '">' +
+        gs.map(([g, mw]) => '<span style="flex:' + ((mw / tot) * 100).toFixed(2) + ";background:" + g[2] + '"></span>').join("") + "</span>";
+      return "<li><h3 class=\"area-sub\">" + esc(o.name) + "</h3>" + bar +
+        "<p><strong>" + (tot ? Math.round((ren / tot) * 100) : "-") + "% renewable</strong>. " + (top ? esc(top[0][1]) + " is the biggest source. " : "") +
+        "Demand " + gw(o.latest.demand) + " GW, generation " + gw(tot) + " GW, in the hour from " + esc(clock(o.latest.ts, o.tz)) + " " + tzName(o.tz) + " time.</p></li>";
+    }).join("") + "</ul>" +
+      '<p class="gpmap-key">' + EIA.map((g) => '<span><i style="background:' + g[2] + '"></i>' + esc(g[1]) + "</span>").join("") + "</p>" +
+      '<p class="area-note">Source: the EIA\'s <a href="https://www.eia.gov/electricity/gridmonitor/">Hourly Electric Grid Monitor</a> (EIA-930), which each grid operator reports to. It is published hourly, a few hours behind, and revised over the following days. ERCOT and PJM publish faster feeds of their own, but ERCOT\'s blocks visitors from outside the US and PJM\'s needs membership for public use. Renewable here means solar, wind, hydro and geothermal.</p>';
+  }
+  const regionsBox = document.querySelector("[data-usiso-regions]");
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
+  if (regionsBox) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => initRegions(regionsBox));
+    else initRegions(regionsBox);
+  }
 })();

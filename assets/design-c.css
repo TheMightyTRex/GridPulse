@@ -1046,3 +1046,8 @@ html.pref-calm .gp-ping { opacity: 0; }
 .ps-live { margin: .25rem 0; }
 .ps-live strong { font-size: 1.4rem; }
 .ps-livetag { display: inline-block; padding: 0 6px; border-radius: 999px; background: var(--accent); color: var(--bg); font-weight: 700; font-size: .7rem; vertical-align: 1px; }
+/* The biggest US grids (assets/usiso.js) */
+.usr-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 24px; }
+.usr-list li p { margin: .4rem 0 0; }
+.usr-bar { height: 14px; }
+.usr-list + .gpmap-key { margin-top: 1rem; }
