@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "20261112a"
+VERSION = "20261130a"
 FONTS_URL = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap"
 # Loaded normally, so text draws once in Archivo instead of jumping from a
 # fallback font. The preconnect lines in each page keep it quick.
@@ -482,6 +482,7 @@ def write_crawler_files(pages):
               f"- {SITE}/api/forecast.php : Great Britain's next 2 days (carbon intensity, demand, wind), and carbon intensity by area (?region=1-14)",
               f"- {SITE}/api/frequency.php : Great Britain's grid frequency",
               f"- {SITE}/api/balancing.php : NESO's daily balancing costs",
+              f"- {SITE}/api/us_iso.php : California's supply by fuel and demand every 5 minutes (California ISO)",
               f"- {SITE}/api/stations.php : UK power stations (DESNZ DUKES 5.11) with live planned output for the biggest",
               "", f"More detail: {SITE}/pages/data-access.html", "",
               "Please credit Grid Pulse and the original source named on each page."]

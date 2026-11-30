@@ -57,7 +57,7 @@ Figures come from official sources: Elexon, NESO and the Carbon Intensity API (G
 - [Spain - live status of the Spanish electricity grid](https://gridpulse.info/pages/spain.html): A live dashboard for Spain's electricity grid - demand, generation, day-ahead price and generation mix, live from the ENTSO-E Transparency Platform.
 - [Storage](https://gridpulse.info/pages/storage.html): Detailed live and historical data for storage generation on Great Britain's electricity grid.
 - [Sweden - live status of the Swedish electricity grid](https://gridpulse.info/pages/sweden.html): A live dashboard for Sweden's electricity grid - demand, generation, day-ahead price and generation mix, live from the ENTSO-E Transparency Platform.
-- [USA - an overview of the US electricity grid](https://gridpulse.info/pages/usa.html): The US electricity grid: demand, generation, generation mix and history from the EIA, usually about a day behind. The EIA does not publish price or emissions.
+- [USA - an overview of the US electricity grid](https://gridpulse.info/pages/usa.html): The US electricity grid: demand, generation, generation mix and history from the EIA, usually a few hours behind. The EIA does not publish price or emissions.
 - [Free live electricity widgets for your site](https://gridpulse.info/pages/widgets.html): Free widgets that show live electricity figures on your own website: the renewable share for any country covered, and carbon and frequency for Great Britain.
 
 ## Live data as JSON
@@ -72,6 +72,7 @@ Figures come from official sources: Elexon, NESO and the Carbon Intensity API (G
 - https://gridpulse.info/api/forecast.php : Great Britain's next 2 days (carbon intensity, demand, wind), and carbon intensity by area (?region=1-14)
 - https://gridpulse.info/api/frequency.php : Great Britain's grid frequency
 - https://gridpulse.info/api/balancing.php : NESO's daily balancing costs
+- https://gridpulse.info/api/us_iso.php : California's supply by fuel and demand every 5 minutes (California ISO)
 - https://gridpulse.info/api/stations.php : UK power stations (DESNZ DUKES 5.11) with live planned output for the biggest
 
 More detail: https://gridpulse.info/pages/data-access.html

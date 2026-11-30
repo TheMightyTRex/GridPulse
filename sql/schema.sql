@@ -629,3 +629,13 @@ CREATE TABLE IF NOT EXISTS station_pn (
   mw DECIMAL(8,1) NOT NULL COMMENT 'average planned output over the half hour',
   PRIMARY KEY (bmu, ts)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Live feeds from US grid operators (includes/usiso.php, November 2026).
+-- Created automatically on first use; listed here for reference.
+CREATE TABLE IF NOT EXISTS iso_live (
+  op VARCHAR(8) NOT NULL COMMENT 'grid operator, e.g. CAISO',
+  ts DATETIME NOT NULL COMMENT 'UTC',
+  item VARCHAR(20) NOT NULL COMMENT 'demand, or a fuel as the operator names it',
+  mw INT NOT NULL,
+  PRIMARY KEY (op, ts, item)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

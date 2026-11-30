@@ -1016,8 +1016,11 @@ function ukgrid_ingest_eia(PDO $pdo, array $config, int $timeoutSeconds = 15): a
     }
 
     $base = rtrim($config['sources']['eia_base'] ?? 'https://api.eia.gov/v2', '/');
-    $start = gmdate('Y-m-d', time() - 4 * 86400); // several days' overlap - EIA backfills/revises recent hours
-    $end = gmdate('Y-m-d');
+    $start = gmdate('Y-m-d\TH', time() - 4 * 86400); // several days' overlap - EIA backfills/revises recent hours
+    // Up to the current hour. A bare date ("2026-11-30") ends at the START of
+    // that day, which left out all of today's hours and made the USA page
+    // look about a day behind when EIA-930 itself is only a few hours behind.
+    $end = gmdate('Y-m-d\TH', time() + 3600);
     $errors = [];
     $rowsWritten = 0;
     $completedNormally = false;

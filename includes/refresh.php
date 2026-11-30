@@ -33,6 +33,7 @@ require_once __DIR__ . '/gas.php';
 require_once __DIR__ . '/powercuts.php';
 require_once __DIR__ . '/outlook.php';
 require_once __DIR__ . '/stations.php';
+require_once __DIR__ . '/usiso.php';
 require_once __DIR__ . '/indexnow.php';
 
 /**
@@ -160,6 +161,9 @@ function ukgrid_refresh_schedule(array $config): array
     // requests, so only the scheduler runs them (see cron/run-due.php).
     if (!isset($timeouts['FLOWS'])) $timeouts['FLOWS'] = 10;
     if (!isset($timeouts['ANNUAL'])) $timeouts['ANNUAL'] = 15;
+    // EIA-930 is published hourly, a few hours behind. Older config files
+    // ask for it every 240 minutes; every 30 is enough to keep up.
+    if (($intervals['EIA'] ?? 30) > 30) $intervals['EIA'] = 30;
     // Added 9 November 2026: GB gas (National Gas) and live power cuts
     // (the distribution network operators). See includes/gas.php and
     // includes/powercuts.php.
@@ -187,6 +191,9 @@ function ukgrid_refresh_schedule(array $config): array
     if (!isset($intervals['STATIONSLIVE'])) $intervals['STATIONSLIVE'] = 30;
     if (!isset($timeouts['STATIONSLIVE'])) $timeouts['STATIONSLIVE'] = 15;
     if (!isset($timeouts['STATIONS'])) $timeouts['STATIONS'] = 30;
+    // Added 30 November 2026: California ISO live supply and demand (includes/usiso.php).
+    if (!isset($intervals['CAISO'])) $intervals['CAISO'] = 10;
+    if (!isset($timeouts['CAISO'])) $timeouts['CAISO'] = 10;
 
     return [$intervals, $timeouts];
 }
@@ -305,6 +312,9 @@ function ukgrid_refresh_run_source(PDO $pdo, array $config, string $source, int 
             break;
         case 'STATIONSLIVE':
             ukgrid_ingest_stations_live($pdo, $config, $timeoutSeconds);
+            break;
+        case 'CAISO':
+            ukgrid_ingest_caiso($pdo, $config, $timeoutSeconds);
             break;
         case 'NOTABLE_MOMENTS':
             // Pure re-aggregation of data already in this database (see

@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. Dates are when the change was made, not necessarily when it was deployed. Where useful, entries reference the deployment zip version they came from (e.g. v57, v59).
 
+## GridPulse26 - 30 November 2026
+
+**USA: closer to live**
+- The EIA request now asks for data up to the current hour. Before, it asked "up to today's date", which ends at the start of today, so today's hours were left out and the USA page looked about a day behind. EIA-930 itself is published hourly, a few hours behind.
+- The EIA is now fetched every 30 minutes (older config files said every 240; capped in code, so config.php does not need editing).
+- New "Live from California" section on the USA page: California ISO's supply by fuel (including batteries and imports) and demand every 5 minutes, the renewable share of power made in California, and the last 24 hours as a chart. From CAISO's Today's Outlook, no key needed; CAISO's terms allow use with credit to the California ISO. New job CAISO every 10 minutes (2 small requests), new table iso_live, new API api/us_iso.php. A "current" file that still holds yesterday (just after midnight Pacific) is skipped.
+- Wording about the lag updated from "about a day behind" to "a few hours behind" across the USA page and Sources. California ISO added to Sources, Use our data and llms.txt.
+- ERCOT (Texas) and PJM (the mid-Atlantic and Midwest) need free API keys; they can be added the same way once the keys are in config.php.
+- Cache-busting version bumped to 20261130a.
+
 ## GridPulse25 - 24 November 2026 (includes GridPulse24)
 
 **Canada page: "Ontario only" banner**
