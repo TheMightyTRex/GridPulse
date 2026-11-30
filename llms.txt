@@ -57,7 +57,7 @@ Figures come from official sources: Elexon, NESO and the Carbon Intensity API (G
 - [Spain - live status of the Spanish electricity grid](https://gridpulse.info/pages/spain.html): A live dashboard for Spain's electricity grid - demand, generation, day-ahead price and generation mix, live from the ENTSO-E Transparency Platform.
 - [Storage](https://gridpulse.info/pages/storage.html): Detailed live and historical data for storage generation on Great Britain's electricity grid.
 - [Sweden - live status of the Swedish electricity grid](https://gridpulse.info/pages/sweden.html): A live dashboard for Sweden's electricity grid - demand, generation, day-ahead price and generation mix, live from the ENTSO-E Transparency Platform.
-- [USA - an overview of the US electricity grid](https://gridpulse.info/pages/usa.html): The US electricity grid: demand, generation, generation mix and history from the EIA, usually a few hours behind. The EIA does not publish price or emissions.
+- [USA - an overview of the US electricity grid](https://gridpulse.info/pages/usa.html): The US electricity grid from the EIA: demand a few hours behind, generation and mix about a day behind, plus live California and the biggest US grids.
 - [Free live electricity widgets for your site](https://gridpulse.info/pages/widgets.html): Free widgets that show live electricity figures on your own website: the renewable share for any country covered, and carbon and frequency for Great Britain.
 
 ## Live data as JSON

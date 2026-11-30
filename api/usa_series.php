@@ -82,6 +82,23 @@ if ($range === 'season') {
 } else {
     $from = gmdate('Y-m-d H:i:s', time() - $cfg['points'] * $bucket);
     $to = gmdate('Y-m-d H:i:s');
+    // Some of the EIA's lower-48 totals (generation, interchange and the
+    // totals by fuel) can run more than a day behind its demand figures.
+    // For the short ranges, a metric with nothing in the window shows the
+    // latest stretch the EIA has published, ending at its newest reading,
+    // instead of an empty chart. The points carry their own times.
+    $newestSql = [
+        'demand' => "SELECT MAX(ts) FROM readings_us_demand",
+        'generation' => "SELECT MAX(ts) FROM readings_us_generation WHERE category = 'TOTAL'",
+        'transfers' => "SELECT MAX(ts) FROM readings_us_generation WHERE category = 'INTERCONNECTION'",
+    ][$metric] ?? "SELECT MAX(ts) FROM readings_us_generation WHERE category NOT IN ('TOTAL', 'INTERCONNECTION')";
+    if (in_array($range, ['3hour', 'day'], true)) {
+        $newest = ukgrid_db()->query($newestSql)->fetchColumn();
+        if ($newest && $newest < $from) {
+            $to = $newest;
+            $from = gmdate('Y-m-d H:i:s', strtotime($newest . ' UTC') - $cfg['points'] * $bucket);
+        }
+    }
 }
 
 $pdo = ukgrid_db();

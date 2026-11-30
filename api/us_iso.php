@@ -6,7 +6,8 @@
  * CAISO from its own 5-minute feed, and PJM, ERCOT, MISO, SPP, NYISO and
  * ISO-NE from the EIA's hourly data (source "EIA", a few hours behind;
  * fuels use EIA codes such as ng, col, nuc, wat, sun, wnd). Per operator:
- *   latest  { ts, demand, supply: { fuel: MW } }   newest 5-minute reading
+ *   latest  { ts, demand, co2_t_per_h, supply: { fuel: MW } }   newest reading
+ *           (co2_t_per_h: CAISO only, CO2 from power serving its load, tonnes an hour)
  *   series  the last 24 hours, every 5 minutes: { times[], demand[], items: { fuel: [MW] } }
  * MW. Negative values are kept as published (batteries charging, solar at night).
  */
@@ -22,7 +23,7 @@ foreach (ukgrid_eia_regions() as $r) {
 foreach ($ops as $op => [$name, $source, $tz]) {
     // The newest time with at least half the usual number of fuels, so an
     // hour the EIA has only partly published is not shown as the latest.
-    $cnt = $pdo->prepare("SELECT ts, COUNT(*) FROM iso_live WHERE op = ? AND item <> 'demand' AND ts > UTC_TIMESTAMP() - INTERVAL 3 DAY GROUP BY ts ORDER BY ts DESC");
+    $cnt = $pdo->prepare("SELECT ts, COUNT(*) FROM iso_live WHERE op = ? AND item NOT IN ('demand', 'co2') AND ts > UTC_TIMESTAMP() - INTERVAL 3 DAY GROUP BY ts ORDER BY ts DESC");
     $cnt->execute([$op]);
     $rowsN = $cnt->fetchAll(PDO::FETCH_NUM);
     $maxN = $rowsN ? max(array_map(function ($r) { return (int) $r[1]; }, $rowsN)) : 0;
@@ -43,7 +44,7 @@ foreach ($ops as $op => [$name, $source, $tz]) {
     $items = [];
     foreach ($st->fetchAll(PDO::FETCH_NUM) as [$ts, $item, $mw]) {
         $by[$ts][$item] = (int) $mw;
-        if ($item !== 'demand') {
+        if ($item !== 'demand' && $item !== 'co2') {
             $items[$item] = true;
         }
     }
@@ -63,8 +64,9 @@ foreach ($ops as $op => [$name, $source, $tz]) {
     }
     $lv = $by[$lastTs] ?? [];
     $demand = $lv['demand'] ?? null;
-    unset($lv['demand']);
-    $out['operators'][] = ['op' => $op, 'name' => $name, 'source' => $source, 'tz' => $tz, 'latest' => ['ts' => ukgrid_iso($lastTs), 'demand' => $demand, 'supply' => (object) $lv], 'series' => $series];
+    $co2 = $lv['co2'] ?? null;
+    unset($lv['demand'], $lv['co2']);
+    $out['operators'][] = ['op' => $op, 'name' => $name, 'source' => $source, 'tz' => $tz, 'latest' => ['ts' => ukgrid_iso($lastTs), 'demand' => $demand, 'co2_t_per_h' => $co2, 'supply' => (object) $lv], 'series' => $series];
 }
 header('Cache-Control: public, max-age=120');
 echo json_encode($out);

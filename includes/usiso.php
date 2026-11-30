@@ -4,8 +4,9 @@
  * operators" section. The EIA (includes/ingest.php, ukgrid_ingest_eia) stays
  * the source for the whole lower 48 states, history and backfill.
  *
- * Job CAISO (added November 2026), every 10 minutes, 2 requests (about 10 KB):
- *   California ISO "Today's Outlook": supply by fuel and demand, every
+ * Job CAISO (added November 2026), every 10 minutes, 3 requests (about 15 KB):
+ *   California ISO "Today's Outlook": supply by fuel, demand and CO2
+ *   emissions (metric tonnes an hour, from power serving CAISO's load), every
  *   5 minutes, for today (Pacific time). No key. CAISO's terms of use allow
  *   the information to be used provided the California ISO is credited.
  *   https://www.caiso.com/todays-outlook
@@ -143,6 +144,7 @@ function ukgrid_ingest_caiso(PDO $pdo, array $config, int $timeoutSeconds = 10):
     $day = (new DateTime('now', new DateTimeZone('America/Los_Angeles')))->format('Y-m-d');
     $fuel = ukgrid_http_get_raw($base . 'fuelsource.csv', $timeoutSeconds, ['Accept: text/csv']);
     $demand = ukgrid_http_get_raw($base . 'demand.csv', $timeoutSeconds, ['Accept: text/csv']);
+    $co2 = ukgrid_http_get_raw($base . 'co2.csv', $timeoutSeconds, ['Accept: text/csv']);
     if ($fuel === null && $demand === null) {
         ukgrid_log_ingest('CAISO', 'ERROR', 0, 'Both CAISO Today\'s Outlook requests failed (see refresh.log)');
         return ['ok' => false];
@@ -170,6 +172,14 @@ function ukgrid_ingest_caiso(PDO $pdo, array $config, int $timeoutSeconds = 10):
     if ($isToday($demandRows)) {
         foreach ($demandRows as $ts => $cols) {
             $st->execute(['CAISO', $ts, 'demand', $cols['Current demand']]);
+            $n++;
+        }
+    }
+    // CO2: the sum of every column (tonnes an hour), stored as item "co2".
+    $co2Rows = ($co2 !== null && strpos($co2, 'Time,') === 0) ? ukgrid_caiso_parse($co2, $day) : [];
+    if ($isToday($co2Rows)) {
+        foreach ($co2Rows as $ts => $cols) {
+            $st->execute(['CAISO', $ts, 'co2', array_sum($cols)]);
             $n++;
         }
     }

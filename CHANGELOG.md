@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. Dates are when the change was made, not necessarily when it was deployed. Where useful, entries reference the deployment zip version they came from (e.g. v57, v59).
 
+## GridPulse28 - 30 November 2026
+
+**USA page fixes and California's carbon**
+- Generation and total interchange sparklines no longer sit on their loading animation for ever: the EIA's lower-48 totals for generation, interchange and the mix by fuel often run a day or more behind its demand figures, so the last 3 hours were empty. The short ranges (3 hours and 24 hours) now show the latest stretch the EIA has published, and an empty series says "No recent readings yet" instead of loading.
+- "Generation mix over the last 24 hours" now shows the latest 24 hours the EIA has published by fuel, and its caption says up to when (Eastern time) when that is more than 6 hours ago.
+- Corrected the lag wording: demand is a few hours behind; generation, interchange and the mix are usually about a day behind.
+- California: CO2 emissions from California ISO's Today's Outlook (co2.csv, tonnes an hour from power serving its load, imports included), shown as grams per kWh next to the live mix. CAISO job now makes 3 small requests. api/us_iso.php adds co2_t_per_h for CAISO.
+- Cache-busting version bumped to 20261130c.
+
 ## GridPulse27 - 30 November 2026
 
 **USA: the biggest US grids**
