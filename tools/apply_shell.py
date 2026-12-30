@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "20261130c"
+VERSION = "20261230a"
 FONTS_URL = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap"
 # Loaded normally, so text draws once in Archivo instead of jumping from a
 # fallback font. The preconnect lines in each page keep it quick.
@@ -48,6 +48,7 @@ GROUPS = [
             ("history.html", "History", "From the past day to the past decade"),
             ("price-history.html", "Historic prices", "Wholesale prices over the years"),
             ("renewables-plans.html", "2030 plans", "Clean Power 2030 targets and progress"),
+            ("great-grid-upgrade.html", "Great Grid Upgrade", "New power lines and links being built"),
             ("balancing-costs.html", "Balancing costs", "What it costs to keep the grid balanced"),
         ]),
     ]),

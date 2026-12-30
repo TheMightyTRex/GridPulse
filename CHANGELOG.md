@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Dates are when the change was made, not necessarily when it was deployed. Where useful, entries reference the deployment zip version they came from (e.g. v57, v59).
 
+## GridPulse29 - 30 December 2026
+
+**New page: the Great Grid Upgrade** (pages/great-grid-upgrade.html)
+- What the upgrade is and why it is needed, with National Grid's headline figures (17 projects, about £31 billion to 2031, demand up 50% by 2035).
+- A map of 13 of the main projects (14 links and lines), coloured by stage: being built, approved or getting ready, waiting for a planning decision, early plans. Select one on the map or in the list for what it is, where it has got to and a link to National Grid's page. Routes are drawn between the places National Grid names and are approximate. Statuses last checked 30 December 2026.
+- "Before and after": two simple illustrations of the 1960s grid (power stations near cities) and the grid being built for (wind at sea and in Scotland, long links south). The map and illustrations are Grid Pulse's own drawings; the outline is NESO's network areas.
+- Menu: Great Britain, Over time, Great Grid Upgrade. Cache-busting version bumped to 20261230a.
+
 ## GridPulse28 - 30 November 2026
 
 **USA page fixes and California's carbon**

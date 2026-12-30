@@ -1051,3 +1051,38 @@ html.pref-calm .gp-ping { opacity: 0; }
 .usr-list li p { margin: .4rem 0 0; }
 .usr-bar { height: 14px; }
 .usr-list + .gpmap-key { margin-top: 1rem; }
+/* The Great Grid Upgrade (assets/ggu.js) */
+:root { --ggu-build: #1a8a4a; --ggu-ready: #2f6fd6; --ggu-decision: #c47f00; --ggu-early: #7a7a7a; --ggu-land: #e6e9ee; --ggu-old: #8a5a3c; --ggu-new: #1a8a4a; }
+[data-theme="dark"] { --ggu-build: #2fb36a; --ggu-ready: #5b8fe6; --ggu-decision: #f0b23c; --ggu-early: #a0a7b0; --ggu-land: #262d36; --ggu-old: #c4875c; --ggu-new: #4fd18b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ggu-build: #2fb36a; --ggu-ready: #5b8fe6; --ggu-decision: #f0b23c; --ggu-early: #a0a7b0; --ggu-land: #262d36; --ggu-old: #c4875c; --ggu-new: #4fd18b; } }
+.ggu-map, .ggu-ba { width: 100%; height: auto; display: block; overflow: hidden; }
+.ggu-mapbox { max-width: 560px; }
+.ggu-land { fill: var(--ggu-land); stroke: var(--bg); stroke-width: .8; }
+.ggu-route { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.ggu-route.is-sea { stroke-dasharray: 7 5; }
+.ggu-hit { fill: none; stroke: transparent; stroke-width: 16; }
+.ggu-proj { cursor: pointer; }
+.ggu-proj:hover .ggu-route, .ggu-proj.is-selected .ggu-route { stroke-width: 7; }
+.ggu-proj.is-selected circle { r: 5; stroke: var(--text); stroke-width: 1.5; }
+.ggu-key i { width: 14px; height: 6px; }
+.ggu-key-sea { background: repeating-linear-gradient(90deg, var(--text-muted) 0 5px, transparent 5px 8px) !important; }
+.ggu-stage { display: flex; align-items: center; gap: 8px; font-weight: 700; margin: .25rem 0 .5rem; }
+.ggu-stage i { width: 14px; height: 14px; border-radius: 3px; }
+.ggu-group { margin: 1rem 0 .25rem; font-size: 1rem; }
+.ggu-ba-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.ggu-ba-grid figure { margin: 0; }
+.ggu-ba-grid figcaption { font-size: 1.05rem; margin-bottom: .5rem; }
+.ggu-ba { max-width: 420px; }
+.ggu-city { fill: var(--text); }
+.ggu-lbl { fill: var(--text); font-size: 13px; font-weight: 700; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+.ggu-plant { fill: var(--ggu-old); }
+.ggu-wind circle { fill: var(--ggu-new); }
+.ggu-wind path { stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
+.ggu-arrow { stroke-width: 3.5; stroke-linecap: round; }
+.ggu-arrow.old { stroke: var(--ggu-old); }
+.ggu-arrow.new { stroke: var(--ggu-new); }
+.ggu-head.old { fill: var(--ggu-old); }
+.ggu-head.new { fill: var(--ggu-new); }
+.ggu-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 0 0 1rem; padding: 0; list-style: none; }
+.ggu-facts li { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; }
+.ggu-facts strong { display: block; font-size: 1.6rem; line-height: 1.15; }
